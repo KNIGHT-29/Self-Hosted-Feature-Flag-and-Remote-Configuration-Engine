@@ -1,0 +1,62 @@
+# Virtual Environment
+venv/
+.env
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite Database
+*.db
+*.sqlite3
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build / Distribution
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment Variables
+.env.local
+.env.production
+.env.development
+
+# Alembic (if added later)
+alembic/versions/*.pyc
+
+# Temporary files
+*.tmp
+*.swp
+
+# Cache
+.cache/
+
+# Mypy
+.mypy_cache/
+
+# Ruff
+.ruff_cache/
+
+# PyCharm
+.idea/
+
+# OS files
+Thumbs.db
