@@ -37,3 +37,13 @@ def version():
         "name": "Feature Flag Engine",
         "version": "1.0.0"
     }
+
+from app.routers.flags import router as flag_router
+app.include_router(flag_router)
+
+app = FastAPI(
+    title="Feature Flag Engine",
+    version="1.0.0"
+)
+
+app.include_router(flag_router)
