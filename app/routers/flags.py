@@ -44,3 +44,87 @@ def create_flag(
     db.refresh(new_flag)
 
     return new_flag
+
+@router.get(
+    "/",
+    response_model=list[FlagResponse]
+)
+def get_flags(
+    db: Session = Depends(get_db)
+):
+    return db.query(Flag).all()
+
+@router.get(
+    "/{flag_id}",
+    response_model=FlagResponse
+)
+def get_flag(
+    flag_id: int,
+    db: Session = Depends(get_db)
+):
+
+    flag = db.query(Flag).filter(
+        Flag.id == flag_id
+    ).first()
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    return flag
+
+@router.patch(
+    "/{flag_id}",
+    response_model=FlagResponse
+)
+def update_flag(
+    flag_id: int,
+    update: FlagUpdate,
+    db: Session = Depends(get_db)
+):
+
+    flag = db.query(Flag).filter(
+        Flag.id == flag_id
+    ).first()
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    if update.description is not None:
+        flag.description = update.description
+
+    if update.enabled is not None:
+        flag.enabled = update.enabled
+
+    db.commit()
+    db.refresh(flag)
+
+    return flag
+
+@router.delete("/{flag_id}")
+def delete_flag(
+    flag_id: int,
+    db: Session = Depends(get_db)
+):
+
+    flag = db.query(Flag).filter(
+        Flag.id == flag_id
+    ).first()
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    db.delete(flag)
+    db.commit()
+
+    return {
+        "message": "Flag deleted"
+    }
