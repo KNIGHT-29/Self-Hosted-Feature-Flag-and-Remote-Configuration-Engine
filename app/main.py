@@ -9,6 +9,9 @@ from app.models.client import Client
 
 from app.routers.flags import router as flag_router
 from app.routers.configs import router as config_router
+from app.routers.rules import router as rule_router
+from app.routers.clients import router as client_router
+from app.routers.resolve import router as resolve_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -19,5 +22,28 @@ app = FastAPI(
 
 app.include_router(flag_router)
 app.include_router(config_router)
+app.include_router(rule_router)
+app.include_router(client_router)
+app.include_router(resolve_router)
 
 
+@app.get("/")
+def root():
+    return {
+        "message": "Feature Flag Engine Running"
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy"
+    }
+
+
+@app.get("/version")
+def version():
+    return {
+        "name": "Feature Flag Engine",
+        "version": "1.0.0"
+    }

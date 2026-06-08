@@ -1,3 +1,10 @@
+from app.models.rule import Rule
+
+from app.services.targeting import (
+    evaluate_rule
+)
+
+
 def resolve_feature(
     feature_key,
     client,
