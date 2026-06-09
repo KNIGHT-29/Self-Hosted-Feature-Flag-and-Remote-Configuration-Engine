@@ -1,3 +1,4 @@
+from app.websocket.manager import manager
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -17,7 +18,7 @@ router = APIRouter(
 
 
 @router.post("/", response_model=RuleResponse)
-def create_rule(
+async def create_rule(
     rule: RuleCreate,
     db: Session = Depends(get_db)
 ):
@@ -31,6 +32,14 @@ def create_rule(
     db.add(new_rule)
     db.commit()
     db.refresh(new_rule)
+
+    await manager.broadcast(
+        {
+            "type": "rule_created",
+            "feature_key": new_rule.feature_key,
+            "rule_type": new_rule.rule_type
+        }
+    )
 
     return new_rule
 
@@ -61,7 +70,7 @@ def get_rule(
 
 
 @router.patch("/{rule_id}", response_model=RuleResponse)
-def update_rule(
+async def update_rule(
     rule_id: int,
     update: RuleUpdate,
     db: Session = Depends(get_db)
@@ -88,11 +97,19 @@ def update_rule(
     db.commit()
     db.refresh(rule)
 
+    await manager.broadcast(
+        {
+            "type": "rule_updated",
+            "feature_key": rule.feature_key,
+            "rule_type": rule.rule_type
+        }
+    )
+
     return rule
 
 
 @router.delete("/{rule_id}")
-def delete_rule(
+async def delete_rule(
     rule_id: int,
     db: Session = Depends(get_db)
 ):
@@ -106,8 +123,19 @@ def delete_rule(
             detail="Rule not found"
         )
 
+    feature_key = rule.feature_key
+    rule_type = rule.rule_type
+
     db.delete(rule)
     db.commit()
+
+    await manager.broadcast(
+        {
+            "type": "rule_deleted",
+            "feature_key": feature_key,
+            "rule_type": rule_type
+        }
+    )
 
     return {
         "message": "Rule deleted"
