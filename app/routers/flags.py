@@ -1,3 +1,4 @@
+from app.websocket.manager import manager
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -79,7 +80,8 @@ def get_flag(
     "/{flag_id}",
     response_model=FlagResponse
 )
-def update_flag(
+
+async def update_flag(
     flag_id: int,
     update: FlagUpdate,
     db: Session = Depends(get_db)
@@ -103,6 +105,14 @@ def update_flag(
 
     db.commit()
     db.refresh(flag)
+
+    await manager.broadcast(
+        {
+            "type": "flag_updated",
+            "key": flag.key,
+            "enabled": flag.enabled
+        }
+    )
 
     return flag
 

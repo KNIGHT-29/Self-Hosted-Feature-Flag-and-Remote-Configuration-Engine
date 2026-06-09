@@ -1,3 +1,4 @@
+from app.websocket.manager import manager
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -81,7 +82,7 @@ def get_config(
     "/{config_id}",
     response_model=ConfigResponse
 )
-def update_config(
+async def update_config(
     config_id: int,
     update: ConfigUpdate,
     db: Session = Depends(get_db)
@@ -108,6 +109,15 @@ def update_config(
 
     db.commit()
     db.refresh(config)
+
+    await manager.broadcast(
+        {
+            "type": "config_updated",
+            "key": config.key,
+            "value": config.value,
+            "value_type": config.value_type
+        }
+    )
 
     return config
 

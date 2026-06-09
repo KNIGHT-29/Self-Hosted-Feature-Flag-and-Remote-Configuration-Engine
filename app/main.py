@@ -12,6 +12,7 @@ from app.routers.configs import router as config_router
 from app.routers.rules import router as rule_router
 from app.routers.clients import router as client_router
 from app.routers.resolve import router as resolve_router
+from app.routers.websocket import router as websocket_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -25,6 +26,7 @@ app.include_router(config_router)
 app.include_router(rule_router)
 app.include_router(client_router)
 app.include_router(resolve_router)
+app.include_router(websocket_router)
 
 
 @app.get("/")
