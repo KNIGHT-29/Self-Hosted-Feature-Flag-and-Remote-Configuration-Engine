@@ -15,11 +15,13 @@ router = APIRouter(
     prefix="/flags",
     tags=["Flags"]
 )
+
+
 @router.post(
     "/",
     response_model=FlagResponse
 )
-def create_flag(
+async def create_flag(
     flag: FlagCreate,
     db: Session = Depends(get_db)
 ):
@@ -44,7 +46,16 @@ def create_flag(
     db.commit()
     db.refresh(new_flag)
 
+    await manager.broadcast(
+        {
+            "type": "flag_created",
+            "key": new_flag.key,
+            "enabled": new_flag.enabled
+        }
+    )
+
     return new_flag
+
 
 @router.get(
     "/",
@@ -54,6 +65,7 @@ def get_flags(
     db: Session = Depends(get_db)
 ):
     return db.query(Flag).all()
+
 
 @router.get(
     "/{flag_id}",
@@ -76,11 +88,11 @@ def get_flag(
 
     return flag
 
+
 @router.patch(
     "/{flag_id}",
     response_model=FlagResponse
 )
-
 async def update_flag(
     flag_id: int,
     update: FlagUpdate,
@@ -116,8 +128,9 @@ async def update_flag(
 
     return flag
 
+
 @router.delete("/{flag_id}")
-def delete_flag(
+async def delete_flag(
     flag_id: int,
     db: Session = Depends(get_db)
 ):
@@ -132,8 +145,17 @@ def delete_flag(
             detail="Flag not found"
         )
 
+    flag_key = flag.key
+
     db.delete(flag)
     db.commit()
+
+    await manager.broadcast(
+        {
+            "type": "flag_deleted",
+            "key": flag_key
+        }
+    )
 
     return {
         "message": "Flag deleted"

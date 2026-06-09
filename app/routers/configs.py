@@ -16,11 +16,13 @@ router = APIRouter(
     prefix="/configs",
     tags=["Configs"]
 )
+
+
 @router.post(
     "/",
     response_model=ConfigResponse
 )
-def create_config(
+async def create_config(
     config: ConfigCreate,
     db: Session = Depends(get_db)
 ):
@@ -46,7 +48,17 @@ def create_config(
     db.commit()
     db.refresh(new_config)
 
+    await manager.broadcast(
+        {
+            "type": "config_created",
+            "key": new_config.key,
+            "value": new_config.value,
+            "value_type": new_config.value_type
+        }
+    )
+
     return new_config
+
 
 @router.get(
     "/",
@@ -56,6 +68,7 @@ def get_configs(
     db: Session = Depends(get_db)
 ):
     return db.query(Config).all()
+
 
 @router.get(
     "/{config_id}",
@@ -77,6 +90,7 @@ def get_config(
         )
 
     return config
+
 
 @router.patch(
     "/{config_id}",
@@ -121,8 +135,9 @@ async def update_config(
 
     return config
 
+
 @router.delete("/{config_id}")
-def delete_config(
+async def delete_config(
     config_id: int,
     db: Session = Depends(get_db)
 ):
@@ -137,8 +152,17 @@ def delete_config(
             detail="Config not found"
         )
 
+    config_key = config.key
+
     db.delete(config)
     db.commit()
+
+    await manager.broadcast(
+        {
+            "type": "config_deleted",
+            "key": config_key
+        }
+    )
 
     return {
         "message": "Config deleted"
