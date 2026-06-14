@@ -1,23 +1,24 @@
-from fastapi import APIRouter
-from fastapi import WebSocket
-from fastapi import WebSocketDisconnect
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.websocket.manager import manager
 
-router = APIRouter(
-    tags=["WebSocket"]
-)
+router = APIRouter(tags=["WebSocket"])
 
 
 @router.websocket("/ws")
-async def websocket_endpoint(
-    websocket: WebSocket
-):
+async def websocket_endpoint(websocket: WebSocket):
     await manager.connect(websocket)
 
     try:
-        while True:
-            await websocket.receive_text()
+        await websocket.send_json({"type": "connected"})
 
-    except WebSocketDisconnect:
+        while True:
+            try:
+                message = await websocket.receive_text()
+                if message == "ping":
+                    await websocket.send_json({"type": "pong"})
+            except WebSocketDisconnect:
+                break
+
+    finally:
         manager.disconnect(websocket)

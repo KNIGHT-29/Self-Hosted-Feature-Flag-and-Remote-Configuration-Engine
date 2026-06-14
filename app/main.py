@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
 
@@ -6,7 +7,7 @@ from app.models.flag import Flag
 from app.models.config import Config
 from app.models.rule import Rule
 from app.models.client import Client
-from app.models.audit_log import AuditLog
+
 from app.routers.flags import router as flag_router
 from app.routers.configs import router as config_router
 from app.routers.rules import router as rule_router
@@ -18,7 +19,15 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Feature Flag Engine",
-    version="1.0.0"
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(flag_router)
@@ -31,21 +40,17 @@ app.include_router(websocket_router)
 
 @app.get("/")
 def root():
-    return {
-        "message": "Feature Flag Engine Running"
-    }
+    return {"message": "Feature Flag Engine Running"}
 
 
 @app.get("/health")
 def health():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
 
 
 @app.get("/version")
 def version():
     return {
         "name": "Feature Flag Engine",
-        "version": "1.0.0"
+        "version": "1.0.0",
     }

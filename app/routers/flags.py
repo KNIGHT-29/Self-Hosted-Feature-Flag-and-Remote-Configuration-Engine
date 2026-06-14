@@ -1,15 +1,10 @@
-from app.websocket.manager import manager
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_db
 from app.models.flag import Flag
-
-from app.schemas.flag import (
-    FlagCreate,
-    FlagUpdate,
-    FlagResponse
-)
+from app.schemas.flag import FlagCreate, FlagUpdate, FlagResponse
+from app.websocket.manager import manager
 
 router = APIRouter(
     prefix="/flags",
@@ -17,24 +12,14 @@ router = APIRouter(
 )
 
 
-@router.post(
-    "/",
-    response_model=FlagResponse
-)
+@router.post("/", response_model=FlagResponse)
 async def create_flag(
     flag: FlagCreate,
     db: Session = Depends(get_db)
 ):
-
-    existing = db.query(Flag).filter(
-        Flag.key == flag.key
-    ).first()
-
+    existing = db.query(Flag).filter(Flag.key == flag.key).first()
     if existing:
-        raise HTTPException(
-            status_code=400,
-            detail="Flag already exists"
-        )
+        raise HTTPException(status_code=400, detail="Flag already exists")
 
     new_flag = Flag(
         key=flag.key,
@@ -46,68 +31,41 @@ async def create_flag(
     db.commit()
     db.refresh(new_flag)
 
-    await manager.broadcast(
-        {
-            "type": "flag_created",
-            "key": new_flag.key,
-            "enabled": new_flag.enabled
-        }
-    )
+    await manager.broadcast({
+        "type": "flag_created",
+        "id": new_flag.id,
+        "key": new_flag.key,
+        "enabled": new_flag.enabled
+    })
 
     return new_flag
 
 
-@router.get(
-    "/",
-    response_model=list[FlagResponse]
-)
-def get_flags(
-    db: Session = Depends(get_db)
-):
+@router.get("/", response_model=list[FlagResponse])
+def get_flags(db: Session = Depends(get_db)):
     return db.query(Flag).all()
 
 
-@router.get(
-    "/{flag_id}",
-    response_model=FlagResponse
-)
-def get_flag(
-    flag_id: int,
-    db: Session = Depends(get_db)
-):
-
-    flag = db.query(Flag).filter(
-        Flag.id == flag_id
-    ).first()
+@router.get("/{flag_id}", response_model=FlagResponse)
+def get_flag(flag_id: int, db: Session = Depends(get_db)):
+    flag = db.query(Flag).filter(Flag.id == flag_id).first()
 
     if not flag:
-        raise HTTPException(
-            status_code=404,
-            detail="Flag not found"
-        )
+        raise HTTPException(status_code=404, detail="Flag not found")
 
     return flag
 
 
-@router.patch(
-    "/{flag_id}",
-    response_model=FlagResponse
-)
+@router.patch("/{flag_id}", response_model=FlagResponse)
 async def update_flag(
     flag_id: int,
     update: FlagUpdate,
     db: Session = Depends(get_db)
 ):
-
-    flag = db.query(Flag).filter(
-        Flag.id == flag_id
-    ).first()
+    flag = db.query(Flag).filter(Flag.id == flag_id).first()
 
     if not flag:
-        raise HTTPException(
-            status_code=404,
-            detail="Flag not found"
-        )
+        raise HTTPException(status_code=404, detail="Flag not found")
 
     if update.description is not None:
         flag.description = update.description
@@ -118,45 +76,35 @@ async def update_flag(
     db.commit()
     db.refresh(flag)
 
-    await manager.broadcast(
-        {
-            "type": "flag_updated",
-            "key": flag.key,
-            "enabled": flag.enabled
-        }
-    )
+    await manager.broadcast({
+        "type": "flag_updated",
+        "id": flag.id,
+        "key": flag.key,
+        "enabled": flag.enabled
+    })
 
     return flag
 
 
 @router.delete("/{flag_id}")
-async def delete_flag(
-    flag_id: int,
-    db: Session = Depends(get_db)
-):
-
-    flag = db.query(Flag).filter(
-        Flag.id == flag_id
-    ).first()
+async def delete_flag(flag_id: int, db: Session = Depends(get_db)):
+    flag = db.query(Flag).filter(Flag.id == flag_id).first()
 
     if not flag:
-        raise HTTPException(
-            status_code=404,
-            detail="Flag not found"
-        )
+        raise HTTPException(status_code=404, detail="Flag not found")
 
     flag_key = flag.key
+    flag_id_value = flag.id
+    flag_enabled = flag.enabled
 
     db.delete(flag)
     db.commit()
 
-    await manager.broadcast(
-        {
-            "type": "flag_deleted",
-            "key": flag_key
-        }
-    )
+    await manager.broadcast({
+        "type": "flag_deleted",
+        "id": flag_id_value,
+        "key": flag_key,
+        "enabled": flag_enabled
+    })
 
-    return {
-        "message": "Flag deleted"
-    }
+    return {"message": "Flag deleted"}
