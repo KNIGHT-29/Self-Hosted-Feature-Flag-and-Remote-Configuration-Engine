@@ -6,7 +6,7 @@ from app.models.flag import Flag
 from app.models.config import Config
 from app.models.rule import Rule
 from app.models.client import Client
-
+from app.models.audit_log import AuditLog
 from app.routers.flags import router as flag_router
 from app.routers.configs import router as config_router
 from app.routers.rules import router as rule_router
