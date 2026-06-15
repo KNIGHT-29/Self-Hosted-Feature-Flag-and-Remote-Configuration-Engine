@@ -411,27 +411,20 @@ max_items
 
 ## Flutter Dashboard
 
-_Add screenshot here_
 
-```markdown
 ![Flutter Dashboard](screenshots/flutter_dashboard.png)
-```
 
 ## Python Terminal Dashboard
 
-_Add screenshot here_
-
-```markdown
 ![Python Dashboard](screenshots/python_dashboard.png)
-```
 
 ## Swagger Documentation
 
-_Add screenshot here_
-
-```markdown
 ![Swagger Docs](screenshots/swagger_docs.png)
-```
+
+
+# Demo Video link 
+
 
 # Future Improvements
 

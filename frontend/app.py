@@ -98,7 +98,7 @@ class FlagManager(App):
     def _render_flags_view(self) -> str:
         lines = []
         lines.append("=" * 58)
-        lines.append("🚀 FEATURE FLAG & CONFIG MANAGER")
+        lines.append(" FEATURE FLAG & CONFIG MANAGER")
         lines.append("=" * 58)
         lines.append("")
         lines.append("ACTIVE FLAGS:")
